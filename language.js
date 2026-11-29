@@ -32,7 +32,7 @@
     'Resume will be added soon': 'Het cv wordt binnenkort toegevoegd',
     'Resume coming soon': 'Cv binnenkort beschikbaar', 'PDF will be available here.': 'De pdf komt hier beschikbaar.',
     'Selected projects': 'Geselecteerde projecten', 'Explore the details ↙': 'Bekijk de details ↙',
-    'Explore project ↗': 'Bekijk project ↗', 'Featured projects': 'Uitgelichte projecten',
+    'Explore project': 'Bekijk project', 'Explore project ↗': 'Bekijk project ↗', 'Featured projects': 'Uitgelichte projecten',
     'Previous project': 'Vorig project', 'Next project': 'Volgend project',
     'Pause slideshow': 'Diavoorstelling pauzeren', 'Play slideshow': 'Diavoorstelling afspelen',
     'A little about me.': 'Een beetje over mij.', 'Have something': 'Heb je iets', 'in mind': 'in gedachten',

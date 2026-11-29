@@ -3,7 +3,7 @@ const url = p => './?project=' + encodeURIComponent(p.id) + (p.anchor ? '#' + p.
 const featured = data.projects.filter(project => !project.upcoming && project.featured !== false);
 $('#year').textContent=new Date().getFullYear();
 $('#work > .section-heading h2 .muted').textContent = ' (' + data.projects.length + ')';
-$('#project-grid').innerHTML=data.projects.map((p,i)=>`<a class="project-card ${p.upcoming?'upcoming':''}" href="${url(p)}" aria-label="${esc(p.name)}${p.upcoming?' — coming soon':''}">${mediaMarkup(p.thumbnail || p.cover, p.name + (p.upcoming ? ' placeholder artwork' : ''))}${p.upcoming?'<span class="coming-label">IN THE MAKING</span>':''}${p.id === 'stylized-asset-workflow' && p.workflowSlides?.length ? `<div class="workflow-card-preview" aria-hidden="true"><img src="${esc(p.workflowSlides[0])}" alt="" loading="lazy"></div>` : ''}<div class="card-caption"><div><span class="eyebrow">${esc(p.category)}</span><h3>${esc(p.name)}</h3></div><span class="card-arrow">↗</span></div></a>`).join('');
+$('#project-grid').innerHTML=data.projects.map((p,i)=>`<a class="project-card ${p.upcoming?'upcoming':''}" href="${url(p)}" aria-label="${esc(p.name)}${p.upcoming?' — coming soon':''}">${mediaMarkup(p.thumbnail || p.cover, p.name + (p.upcoming ? ' placeholder artwork' : ''))}${p.upcoming?'<span class="coming-label">IN THE MAKING</span>':''}${p.id === 'stylized-asset-workflow' && p.workflowSlides?.length ? `<div class="workflow-card-preview" aria-hidden="true"><img src="${esc(p.workflowSlides[0])}" alt="" loading="lazy"></div>` : ''}<div class="card-caption"><div><span class="eyebrow">${esc(p.category)}</span><h3>${esc(p.name)}</h3></div><span class="card-arrow"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14"/></svg></span></div></a>`).join('');
 $('#slides').innerHTML=featured.map((p,i)=>`<a class="slide ${i===0?'active':''}" href="${url(p)}" aria-label="Explore ${esc(p.name)}" tabindex="${i===0?'0':'-1'}" aria-hidden="${i!==0}">${mediaMarkup(p.slideshow || p.cover, p.name)}</a>`).join('');
 let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let slideAnimation,slideTimer;
@@ -169,7 +169,7 @@ contacts.push(...data.links);
 if (contacts.length) {
   const container = $('#contact-links');
   container.innerHTML = contacts.map(({label, detail, url}) => url
-    ? `<a class="contact-button" href="${esc(url)}" target="_blank" rel="noopener"><strong>${esc(label)}</strong><span aria-hidden="true">↗</span></a>`
+    ? `<a class="contact-button" href="${esc(url)}" target="_blank" rel="noopener"><strong>${esc(label)}</strong><span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>`
     : `<div><button type="button" class="contact-button"><span><strong>${esc(label)}</strong><small>${esc(detail)}</small></span><span>Copy</span></button><span class="copy-status" role="status"></span></div>`
   ).join('');
   for (const button of container.querySelectorAll('button')) {
@@ -240,9 +240,9 @@ if (workflowProject?.workflowSlides?.length) {
     gallery.setAttribute('aria-label', title + ' slideshow');
     gallery.innerHTML = '<h2>' + title + '</h2>' +
       '<button class="workflow-slide-image"><img alt=""></button>' +
-      '<div class="workflow-slide-controls"><button class="workflow-prev" aria-label="Previous workflow slide">←</button>' +
+      '<div class="workflow-slide-controls"><button class="workflow-prev" aria-label="Previous workflow slide"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>' +
       '<p class="workflow-slide-caption" aria-live="polite"></p>' +
-      '<button class="workflow-next" aria-label="Next workflow slide">→</button></div>';
+      '<button class="workflow-next" aria-label="Next workflow slide"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button></div>';
     workflows.append(gallery);
     const frame = gallery.querySelector('.workflow-slide-image');
     const caption = gallery.querySelector('.workflow-slide-caption');
@@ -346,7 +346,7 @@ function configureWorkflowViewer(dialog, workflow) {
   if (!controls) {
     controls = document.createElement('div');
     controls.className = 'enlarged-workflow-controls';
-    controls.innerHTML = '<button type="button" aria-label="Previous workflow slide">←</button><span aria-live="polite"></span><button type="button" aria-label="Next workflow slide">→</button>';
+    controls.innerHTML = '<button type="button" aria-label="Previous workflow slide"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><span aria-live="polite"></span><button type="button" aria-label="Next workflow slide"><svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button>';
     dialog.append(controls);
     const buttons = controls.querySelectorAll('button');
     buttons[0].onclick = () => advanceEnlargedWorkflow(dialog, -1);

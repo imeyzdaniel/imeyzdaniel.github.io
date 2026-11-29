@@ -342,3 +342,6 @@ button.contact-button { background: transparent; text-align: left; }
 .animation-video { display: block; width: 100%; height: auto; object-fit: contain; }
 .project-card > .animation-video, .slide > .animation-video { height: 100%; }
 .gallery .animation-video { height: 100%; }
+
+/* Draw arrows as vectors so mobile platforms cannot substitute emoji. */
+.arrow-icon{display:inline-block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em;flex-shrink:0;pointer-events:none}
