@@ -3,14 +3,14 @@ const url = p => './?project=' + encodeURIComponent(p.id) + (p.anchor ? '#' + p.
 const featured = data.projects.filter(project => !project.upcoming && project.featured !== false);
 $('#year').textContent=new Date().getFullYear();
 $('#work > .section-heading h2 .muted').textContent = ' (' + data.projects.length + ')';
-$('#project-grid').innerHTML=data.projects.map((p,i)=>`<a class="project-card ${p.upcoming?'upcoming':''}" href="${url(p)}" aria-label="${esc(p.name)}${p.upcoming?' — coming soon':''}"><img src="${p.thumbnail && !matchMedia('(prefers-reduced-motion: reduce)').matches ? p.thumbnail : p.cover}" alt="${esc(p.name)}${p.upcoming?' placeholder artwork':''}" loading="lazy">${p.upcoming?'<span class="coming-label">IN THE MAKING</span>':''}${p.id === 'stylized-asset-workflow' && p.workflowSlides?.length ? `<div class="workflow-card-preview" aria-hidden="true"><img src="${esc(p.workflowSlides[0])}" alt="" loading="lazy"></div>` : ''}<div class="card-caption"><div><span class="eyebrow">${esc(p.category)}</span><h3>${esc(p.name)}</h3></div><span class="card-arrow">↗</span></div></a>`).join('');
-$('#slides').innerHTML=featured.map((p,i)=>`<a class="slide ${i===0?'active':''}" href="${url(p)}" aria-label="Explore ${esc(p.name)}" tabindex="${i===0?'0':'-1'}" aria-hidden="${i!==0}"><img src="${p.slideshow && !matchMedia('(prefers-reduced-motion: reduce)').matches ? p.slideshow : p.cover}" alt="${esc(p.name)}" ${i?'loading="lazy"':'fetchpriority="high"'}></a>`).join('');
+$('#project-grid').innerHTML=data.projects.map((p,i)=>`<a class="project-card ${p.upcoming?'upcoming':''}" href="${url(p)}" aria-label="${esc(p.name)}${p.upcoming?' — coming soon':''}">${mediaMarkup(p.thumbnail || p.cover, p.name + (p.upcoming ? ' placeholder artwork' : ''))}${p.upcoming?'<span class="coming-label">IN THE MAKING</span>':''}${p.id === 'stylized-asset-workflow' && p.workflowSlides?.length ? `<div class="workflow-card-preview" aria-hidden="true"><img src="${esc(p.workflowSlides[0])}" alt="" loading="lazy"></div>` : ''}<div class="card-caption"><div><span class="eyebrow">${esc(p.category)}</span><h3>${esc(p.name)}</h3></div><span class="card-arrow">↗</span></div></a>`).join('');
+$('#slides').innerHTML=featured.map((p,i)=>`<a class="slide ${i===0?'active':''}" href="${url(p)}" aria-label="Explore ${esc(p.name)}" tabindex="${i===0?'0':'-1'}" aria-hidden="${i!==0}">${mediaMarkup(p.slideshow || p.cover, p.name)}</a>`).join('');
 let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let slideAnimation,slideTimer;
 function scheduleSlide(){clearTimeout(slideTimer);if(paused||document.hidden||$('#home').hidden)return;slideTimer=setTimeout(()=>showSlide(index+1),6000)}
 function showSlide(i){const old=index;index=(i+featured.length)%featured.length;const slides=[...document.querySelectorAll('.slide')];slideAnimation?.forEach(a=>a.cancel());slides.forEach((el,n)=>{el.classList.toggle('active',n===index);el.setAttribute('aria-hidden',n!==index);el.tabIndex=n===index?0:-1});if(old!==index&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const direction=i<old?-1:1;slideAnimation=[slides[old].animate([{transform:'translateX(0)',visibility:'visible'},{transform:`translateX(${-direction*100}%)`,visibility:'visible'}],{duration:750,easing:'cubic-bezier(.22,.68,.25,1)'}),slides[index].animate([{transform:`translateX(${direction*100}%)`},{transform:'translateX(0)'}],{duration:750,easing:'cubic-bezier(.22,.68,.25,1)'})]}$('#hero-title').textContent=featured[index].name;$('#hero-category').textContent=featured[index].category;$('#hero-link').href=url(featured[index]);$('#slide-count').textContent=`0${index+1} / ${String(featured.length).padStart(2,"0")}`}
 const displaySlide=showSlide;
-showSlide=function(i){displaySlide(i);const p=featured[index];if(p.slideshow&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const img=document.querySelector('.slide.active img');img.loading='eager';img.src=p.slideshow+'?cycle='+Date.now()}scheduleSlide()};
+showSlide=function(i){displaySlide(i);const video=document.querySelector('.slide.active video');if(video?.readyState >= 1)video.currentTime=0;refreshAnimationPlayback();scheduleSlide()};
 function syncPause(){$('#pause').textContent=paused?'▶':'Ⅱ';$('#pause').setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow')}
 $('#previous').onclick=()=>showSlide(index-1);$('#next').onclick=()=>showSlide(index+1);$('#pause').onclick=()=>{paused=!paused;syncPause();scheduleSlide()};document.addEventListener('visibilitychange',scheduleSlide);showSlide(0);syncPause();
 function wedge(start, end, outer) {
@@ -208,12 +208,12 @@ function renderFilms(films) {
     <video class="detail-lead" controls playsinline preload="none" aria-label="${esc(film.name)}" poster="${esc(film.cover)}" src="${esc(film.video)}"></video>
   </section>`).join('');
 }
-const id=new URLSearchParams(location.search).get('project');if(id){const p=data.projects.find(p=>p.id===id);$('#home').hidden=true;$('#project-detail').hidden=false;if(!p){$('#project-detail').innerHTML='<a href="./">← Back to work</a><h1>Project not found.</h1>'}else{document.title=p.name+' — Daniel Kempenaar';$('#project-detail').innerHTML=`<header class="detail-heading"><span class="eyebrow">${esc(p.category)}</span><h1>${esc(p.name)}</h1></header>${p.youtubeShorts?.length ? renderShorts(p.youtubeShorts) : p.films ? renderFilms(p.films) : p.video?`<video class="detail-lead" controls playsinline preload="none" poster="${p.cover}" src="${p.video}"></video>`:`<img class="detail-lead" src="${p.cover}" alt="${esc(p.name)}">`}${p.films ? '' : `<div class="detail-copy"><h2>${p.upcoming?'In the making.':'About the project'}</h2><p>${esc(p.overview||(p.upcoming?'This project is coming soon.':'Project explanation coming soon.'))}</p>${renderToolUsage(p.toolUsage)}</div>`}${p.images?`<div class="gallery ${['assets-for-minor', 'funko-pops'].includes(p.id) ? 'minor-wireframe-gallery' : p.id === 'creature-design' ? 'creature-document-gallery' : ''}">${p.images.map((src,i)=>`<button class="expand-image" data-src="${src}" aria-label="Enlarge ${esc(p.name)} image ${i+1}"><img src="${src}" loading="lazy" alt="${esc(p.name)} — view ${i+1}"></button>`).join('')}</div>`:''}${p.versions?`<details class="workflow"><summary>Explore earlier versions (${p.versions.length})</summary>${p.versions.map((src,i)=>`<figure><video controls playsinline preload="none" src="${src}"></video><figcaption>Process version ${i+1}</figcaption></figure>`).join('')}</details>`:''}`;document.querySelectorAll('.expand-image').forEach(b=>b.onclick=()=>openImageViewer(b.dataset.src,b.querySelector('img').alt,b.querySelector('img')))}}
+const id=new URLSearchParams(location.search).get('project');if(id){const p=data.projects.find(p=>p.id===id);$('#home').hidden=true;$('#project-detail').hidden=false;if(!p){$('#project-detail').innerHTML='<a href="./">← Back to work</a><h1>Project not found.</h1>'}else{document.title=p.name+' — Daniel Kempenaar';$('#project-detail').innerHTML=`<header class="detail-heading"><span class="eyebrow">${esc(p.category)}</span><h1>${esc(p.name)}</h1></header>${p.youtubeShorts?.length ? renderShorts(p.youtubeShorts) : p.films ? renderFilms(p.films) : p.video?`<video class="detail-lead" controls playsinline preload="none" poster="${p.cover}" src="${p.video}"></video>`:mediaMarkup(p.cover, p.name, 'detail-lead')}${p.films ? '' : `<div class="detail-copy"><h2>${p.upcoming?'In the making.':'About the project'}</h2><p>${esc(p.overview||(p.upcoming?'This project is coming soon.':'Project explanation coming soon.'))}</p>${renderToolUsage(p.toolUsage)}</div>`}${p.images?`<div class="gallery ${['assets-for-minor', 'funko-pops'].includes(p.id) ? 'minor-wireframe-gallery' : p.id === 'creature-design' ? 'creature-document-gallery' : ''}">${p.images.map((src,i)=>`<button class="expand-image" data-src="${src}" aria-label="Enlarge ${esc(p.name)} image ${i+1}">${mediaMarkup(src, p.name + " — view " + (i+1))}</button>`).join('')}</div>`:''}${p.versions?`<details class="workflow"><summary>Explore earlier versions (${p.versions.length})</summary>${p.versions.map((src,i)=>`<figure><video controls playsinline preload="none" src="${src}"></video><figcaption>Process version ${i+1}</figcaption></figure>`).join('')}</details>`:''}`;document.querySelectorAll('.expand-image').forEach(b=>b.onclick=()=>openImageViewer(b.dataset.src,b.querySelector('img,video').getAttribute('alt') || b.querySelector('img,video').getAttribute('aria-label'),b.querySelector('img,video')))}}
 $('#close-lightbox').onclick=closeImageViewer;
 $('#lightbox').onclick = event => {
   const dialog = $('#lightbox');
   if (event.target.closest('button, .enlarged-workflow-controls')) return;
-  const bounds = fittedImageBounds(dialog.querySelector('img'));
+  const bounds = fittedImageBounds(dialog.querySelector('img, video'));
   if (event.clientX < bounds.left || event.clientX > bounds.left + bounds.width ||
       event.clientY < bounds.top || event.clientY > bounds.top + bounds.height) closeImageViewer();
 };
@@ -310,16 +310,13 @@ async function openImageViewer(src, alt, thumbnail, workflow = null) {
   const dialog = document.querySelector('#lightbox');
   if (dialog.closing) return;
   if (dialog.thumbnailFrame) dialog.thumbnailFrame.classList.remove('viewer-source-hidden');
-  const image = dialog.querySelector('img');
   dialog.thumbnail = thumbnail;
   dialog.thumbnailFrame = thumbnail.parentElement;
   configureWorkflowViewer(dialog, workflow);
   const request = (dialog.imageRequest || 0) + 1;
   dialog.imageRequest = request;
-  image.src = src;
-  image.alt = alt;
-  await image.decode().catch(() => {});
-  if (dialog.imageRequest !== request) return;
+  const image = await prepareViewerMedia(dialog, src, alt, thumbnail, request);
+  if (!image || dialog.imageRequest !== request) return;
   const start = fittedImageBounds(thumbnail);
   dialog.thumbnailFrame.classList.add('viewer-source-hidden');
   image.getAnimations().forEach(animation => animation.cancel());
@@ -363,6 +360,8 @@ function configureWorkflowViewer(dialog, workflow) {
     dialog.addEventListener('close', () => {
       dialog.imageRequest = (dialog.imageRequest || 0) + 1;
       dialog.workflow = null;
+      const video = dialog.querySelector('video');
+      if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
       dialog.thumbnailFrame?.classList.remove('viewer-source-hidden');
       getViewerBackdrop().classList.remove('visible');
       getViewerBackdrop().hidden = true;
@@ -390,7 +389,7 @@ async function advanceEnlargedWorkflow(dialog, direction) {
   incoming.alt = workflow.title + (workflow.index ? ' — Step ' + workflow.index : '');
   await incoming.decode().catch(() => {});
   if (dialog.imageRequest !== request || !dialog.open) return;
-  const image = dialog.querySelector('img');
+  const image = dialog.querySelector('img, video');
   image.getAnimations().forEach(animation => animation.cancel());
   image.src = incoming.src;
   image.alt = incoming.alt;
@@ -404,9 +403,11 @@ async function advanceEnlargedWorkflow(dialog, direction) {
 
 function fittedImageBounds(image) {
   const box = image.getBoundingClientRect();
-  const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
-  const width = image.naturalWidth * scale;
-  const height = image.naturalHeight * scale;
+  const naturalWidth = image.videoWidth || image.naturalWidth || image.width;
+  const naturalHeight = image.videoHeight || image.naturalHeight || image.height;
+  const scale = Math.min(box.width / naturalWidth, box.height / naturalHeight);
+  const width = naturalWidth * scale;
+  const height = naturalHeight * scale;
   return {left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height};
 }
 async function closeImageViewer() {
@@ -415,7 +416,8 @@ async function closeImageViewer() {
   dialog.closing = true;
   getViewerBackdrop().classList.remove('visible');
   ++dialog.imageRequest;
-  const image = dialog.querySelector('img');
+  const image = dialog.querySelector('img, video');
+  if (image.tagName === 'VIDEO') image.pause();
   const visibleTransform = getComputedStyle(image).transform;
   image.getAnimations().forEach(animation => animation.cancel());
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -458,3 +460,5 @@ document.addEventListener('keydown', event => {
 document.querySelector('.sidebar').addEventListener('click', event => {
   if (event.target.closest('a') && document.querySelector('#lightbox').open) closeImageViewer();
 });
+
+startAnimationPlayback();
